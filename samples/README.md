@@ -6,16 +6,16 @@ nothing is hard-coded and nothing connects unless you set the relevant variables
 ```bash
 export IOTHUB_DEVICE_CONNECTION_STRING="HostName=...;DeviceId=...;SharedAccessKey=..."
 
-dotnet run --project samples/IoTHubby.Samples -- telemetry
-dotnet run --project samples/IoTHubby.Samples -- c2d
-dotnet run --project samples/IoTHubby.Samples -- methods
-dotnet run --project samples/IoTHubby.Samples -- twin
+dotnet run --project samples/IoTHubby.Samples -f net11.0 -- telemetry
+dotnet run --project samples/IoTHubby.Samples -f net11.0 -- c2d
+dotnet run --project samples/IoTHubby.Samples -f net11.0 -- methods
+dotnet run --project samples/IoTHubby.Samples -f net11.0 -- twin
 ```
 
 For a module (set `IOTHUB_MODULE_CONNECTION_STRING`):
 
 ```bash
-dotnet run --project samples/IoTHubby.Samples -- module
+dotnet run --project samples/IoTHubby.Samples -f net11.0 -- module
 ```
 
 The `edge` scenario is meant to run inside the Azure IoT Edge runtime, where the identity and TLS trust
@@ -23,7 +23,7 @@ bundle are provided by the `IOTEDGE_*` environment variables and the Edge Worklo
 string required:
 
 ```bash
-dotnet run --project samples/IoTHubby.Samples -- edge
+dotnet run --project samples/IoTHubby.Samples -f net11.0 -- edge
 ```
 
 | Scenario | Demonstrates |

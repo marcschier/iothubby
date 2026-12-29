@@ -79,7 +79,7 @@
   </PropertyGroup>
 
   <!-- ───────────────────────────── NativeAOT / trim compatibility (net8+) ────────── -->
-  <PropertyGroup Condition="'$(_IsProductionLibrary)' == 'true' AND ('$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0' OR '$(TargetFramework)' == 'net10.0')">
+  <PropertyGroup Condition="'$(_IsProductionLibrary)' == 'true' AND ('$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0' OR '$(TargetFramework)' == 'net10.0' OR '$(TargetFramework)' == 'net11.0')">
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
     <EnableAotAnalyzer>true</EnableAotAnalyzer>
@@ -95,8 +95,7 @@
   </ItemGroup>
 
   <!-- ───────────────────────────── netstandard polyfills ────────────────────────────
-       Referenced only for net8.0 / netstandard, so the net9/net10 builds (and the net8/9/10
-       hot paths) stay lean — no extra packages on the modern TFMs. -->
+       Referenced only for net8.0 / netstandard; .NET 9 and later use the in-box API. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0' Or '$(TargetFramework)' == 'netstandard2.0' Or '$(TargetFramework)' == 'netstandard2.1'">
     <PackageReference Include="System.IO.Pipelines" />
   </ItemGroup>

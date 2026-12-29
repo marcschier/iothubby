@@ -28,12 +28,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: |
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       # Mqtt.Client and Mqtt.Client.Testing are both published to nuget.org.
       - name: Restore
@@ -55,7 +56,7 @@ jobs:
         run: dotnet test IoTHubby.slnx -c Release --no-build
 
   aot-test:
-    name: aot test (${{ matrix.os }})
+    name: aot test (${{ matrix.os }}${{ matrix.label_suffix }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -63,21 +64,37 @@ jobs:
         include:
           - os: ubuntu-latest
             rid: linux-x64
+            framework: net10.0
           - os: windows-latest
             rid: win-x64
+            framework: net10.0
           - os: macos-latest
             rid: osx-arm64
+            framework: net10.0
+          - os: ubuntu-latest
+            rid: linux-x64
+            framework: net11.0
+            label_suffix: ', net11.0'
+          - os: windows-latest
+            rid: win-x64
+            framework: net11.0
+            label_suffix: ', net11.0'
+          - os: macos-latest
+            rid: osx-arm64
+            framework: net11.0
+            label_suffix: ', net11.0'
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: |
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Install NativeAOT prerequisites (Linux)
         if: runner.os == 'Linux'
@@ -86,12 +103,12 @@ jobs:
       - name: Publish test suite as NativeAOT
         run: >
           dotnet publish tests/IoTHubby.Tests/IoTHubby.Tests.csproj
-          -c Release -f net10.0 -r ${{ matrix.rid }} -p:AotTest=true
+          -c Release -f ${{ matrix.framework }} -r ${{ matrix.rid }} -p:AotTest=true
 
       - name: Run native test binary
         shell: bash
         run: |
-          exe="tests/IoTHubby.Tests/bin/Release/net10.0/${{ matrix.rid }}/publish/IoTHubby.Tests"
+          exe="tests/IoTHubby.Tests/bin/Release/${{ matrix.framework }}/${{ matrix.rid }}/publish/IoTHubby.Tests"
           if [ "${{ runner.os }}" = "Windows" ]; then exe="${exe}.exe"; fi
           "$exe"
 
@@ -103,12 +120,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: |
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Test with coverage (unit + edge + integration)
         shell: bash
@@ -125,7 +143,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.5.11
+          dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.6.5
           export PATH="$PATH:$HOME/.dotnet/tools"
           reports=$(find TestResults -name '*.cobertura.xml' | paste -sd ';' -)
           reportgenerator "-reports:$reports" -targetdir:coverage-merged -reporttypes:Cobertura
@@ -150,20 +168,22 @@ jobs:
         with:
           fetch-depth: 0   # Nerdbank.GitVersioning needs full history + tags
 
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: |
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Pack
         run: |
           dotnet pack src/IoTHubby/IoTHubby.csproj -c Release -o artifacts -p:PublicRelease=true
           dotnet pack src/IoTHubby.Edge/IoTHubby.Edge.csproj -c Release -o artifacts -p:PublicRelease=true
 
-      - name: List packages
-        run: ls -l artifacts
+      - name: Verify package inventory and framework assets
+        shell: pwsh
+        run: ./eng/check-release-packages.ps1 -PackageDirectory artifacts -Version ($env:GITHUB_REF_NAME -creplace '^v')
 
       - name: Push to GitHub Packages
         run: >
@@ -171,3 +191,24 @@ jobs:
           --source https://nuget.pkg.github.com/marcschier/index.json
           --api-key ${{ secrets.GITHUB_TOKEN }}
           --skip-duplicate
+
+      - name: Verify GitHub Packages downloads
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          auth="Authorization: Bearer ${GH_TOKEN}"
+          index="https://nuget.pkg.github.com/${OWNER}/index.json"
+          base=$(curl -fsSL -H "$auth" "$index" | jq -er \
+            '[.resources[] | select(."@type"|startswith("PackageBaseAddress/3.0.0")) | ."@id"] | first')
+          version="${GITHUB_REF_NAME#v}"
+          for id in IoTHubby IoTHubby.Edge; do
+            lower="${id,,}"
+            downloaded="$RUNNER_TEMP/$lower.$version.nupkg"
+            curl -fsSL --retry 5 --retry-all-errors --retry-max-time 120 -H "$auth" \
+              "${base%/}/$lower/$version/$lower.$version.nupkg" -o "$downloaded"
+            cmp "artifacts/$id.$version.nupkg" "$downloaded"
+            echo "Verified GitHub Packages: $id $version"
+          done

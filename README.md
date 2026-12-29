@@ -10,7 +10,7 @@ IoTHubby is a clean-room implementation with wire/byte-compatibility to the offi
 - **Modern, ergonomic API.** `IAsyncEnumerable<T>` streams for cloud-to-device messages, direct-method requests, and desired-property updates; optional zero-copy inline handlers.
 - **Opt-in DI seams.** Bring your own reconnect policy, SAS/token provider, `TimeProvider`, or logger — every seam has a sensible built-in default.
 - **Maximum performance.** `Span<T>`, `BinaryPrimitives`, UTF-8 transcoding, `ArrayPool<T>`, and `IBufferWriter<byte>` on the hot paths (topic building, property-bag codec, SAS signing); pooled inbound payloads from `Mqtt.Client`.
-- **AOT + trim clean** on net8.0/net9.0/net10.0; JSON handled through a source-generated `System.Text.Json` context.
+- **AOT + trim clean** on net8.0/net9.0/net10.0/net11.0; JSON handled through a source-generated `System.Text.Json` context.
 
 ## Packages 📦
 
@@ -32,7 +32,7 @@ See [samples/README.md](samples/README.md) for runnable quickstarts covering tel
 
 ## Target frameworks
 
-`netstandard2.0`, `netstandard2.1`, `net8.0`, `net9.0`, `net10.0`. On `netstandard2.0/2.1` some advanced, platform-specific features (e.g. the Edge Workload API over a Unix-domain socket / named pipe) degrade gracefully; `net8.0+` is fully featured.
+`netstandard2.0`, `netstandard2.1`, `net8.0`, `net9.0`, `net10.0`, `net11.0`. On `netstandard2.0/2.1` some advanced, platform-specific features (e.g. the Edge Workload API over a Unix-domain socket / named pipe) degrade gracefully; `net8.0+` is fully featured.
 
 ## Wire compatibility & limitations
 

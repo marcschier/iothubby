@@ -6,12 +6,12 @@ using IoTHubby.Edge;
 // IoTHubby samples. Pick a scenario by name; connection material is read from environment variables
 // so nothing is hard-coded. Nothing connects unless the relevant variables are set.
 //
-//   dotnet run --project samples/IoTHubby.Samples -- telemetry
-//   dotnet run --project samples/IoTHubby.Samples -- c2d
-//   dotnet run --project samples/IoTHubby.Samples -- methods
-//   dotnet run --project samples/IoTHubby.Samples -- twin
-//   dotnet run --project samples/IoTHubby.Samples -- module
-//   dotnet run --project samples/IoTHubby.Samples -- edge
+//   dotnet run --project samples/IoTHubby.Samples -f net11.0 -- telemetry
+//   dotnet run --project samples/IoTHubby.Samples -f net11.0 -- c2d
+//   dotnet run --project samples/IoTHubby.Samples -f net11.0 -- methods
+//   dotnet run --project samples/IoTHubby.Samples -f net11.0 -- twin
+//   dotnet run --project samples/IoTHubby.Samples -f net11.0 -- module
+//   dotnet run --project samples/IoTHubby.Samples -f net11.0 -- edge
 
 var scenario = args.Length > 0 ? args[0] : "help";
 

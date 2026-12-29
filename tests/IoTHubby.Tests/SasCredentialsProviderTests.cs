@@ -37,7 +37,15 @@ public sealed class SasCredentialsProviderTests
         // First fetch arms the (very short) renewal timer.
         _ = await ((IMqttCredentialsProvider)provider).GetCredentialsAsync(CancellationToken.None);
 
-        var raised = await Task.WhenAny(tcs.Task, Task.Delay(TimeSpan.FromSeconds(5)));
-        await Assert.That(raised).IsEqualTo((Task)tcs.Task);
+        using var delayCancellation = new CancellationTokenSource();
+        try
+        {
+            var raised = await Task.WhenAny(tcs.Task, Task.Delay(TimeSpan.FromSeconds(5), delayCancellation.Token));
+            await Assert.That(raised).IsEqualTo((Task)tcs.Task);
+        }
+        finally
+        {
+            delayCancellation.Cancel();
+        }
     }
 }
